@@ -1,10 +1,8 @@
 import os, yaml, json, numpy as np
 from collections import deque, defaultdict
 import wandb
-
-from datasets import Dataset,load_from_disk
-from transformers import AutoTokenizer
 from unsloth import FastLanguageModel
+from datasets import Dataset,load_from_disk
 from trl import GRPOTrainer, GRPOConfig
 
 from transformers import set_seed,enable_full_determinism
