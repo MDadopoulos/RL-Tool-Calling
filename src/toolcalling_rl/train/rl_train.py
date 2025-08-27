@@ -12,16 +12,14 @@ def train_from_yaml(cfg_path: str, data_dir: str = "data/processed/toolcall_data
     with open(cfg_path, "r", encoding="utf-8") as f:
         cfg = yaml.safe_load(f)
 
-    # --- env overrides for convenience ---
-    cfg["model_name"] = os.environ.get("MODEL_NAME", cfg["model_name"])
-    cfg["output_dir"] = os.environ.get("OUTPUT_DIR", cfg["output_dir"])
-    wandb_project = os.environ.get("WANDB_PROJECT", cfg["toolcalling-rl"])
+   
+    wandb_project =  cfg["wandb_project"]
     # --- W&B init ---
     wandb.init(
         project=wandb_project,
-        name=os.environ.get("WANDB_RUN_NAME","qwen3-8b-grpo"),
+        name=cfg["wandb_run_name"],
         config=cfg,
-        tags=os.environ.get("WANDB_TAGS","").split(",") if os.environ.get("WANDB_TAGS") else None,  # ⬅️
+        tags=cfg["wand_tags"],  # ⬅️
     
     )
     # env/YAML/sweep overrides (seed)

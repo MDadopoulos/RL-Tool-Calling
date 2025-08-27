@@ -1,6 +1,8 @@
 model_name: "unsloth/Qwen3-8B" # unsloth/Qwen3-8B-GGUF
 output_dir: "checkpoints/toolcalling/qwen3-8b-tool-rl"
 wandb_project: "toolcalling-rl"
+wandb_run_name: "qwen3-8b-toocalling-grpo"
+wand_tags: ["qwen3-8b","toolcalling","grpo_with_dapo","beta_0.001","weight_decay","3_epochs"]
 max_seq_len: 4096
 seed: 42
 
