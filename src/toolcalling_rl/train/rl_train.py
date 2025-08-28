@@ -58,14 +58,14 @@ def train_from_yaml(cfg_path: str, data_dir: str = "data/processed/toolcall_data
         max_seq_length = max_seq_len,
         load_in_4bit = False, # False for LoRA 16bit
         fast_inference = True, # Enable vLLM fast inference
-        max_lora_rank = lora.get("r", 32),
-        gpu_memory_utilization = 0.7, # Reduce if out of memory
+        max_lora_rank = lora.get("r", 16),
+        gpu_memory_utilization = 0.8, # Reduce if out of memory
     )
 
     model = FastLanguageModel.get_peft_model(
         model,
         r=lora.get("r", 32),
-        lora_alpha=lora.get("alpha", 64),
+        lora_alpha=lora.get("alpha", 32),
         lora_dropout=lora.get("dropout", 0.0),
         target_modules=lora.get("target_modules"),
         use_gradient_checkpointing = "unsloth", # # Enable long context finetuning Reduces memory usage
@@ -131,9 +131,11 @@ def train_from_yaml(cfg_path: str, data_dir: str = "data/processed/toolcall_data
         #Parameters that control the training
         epsilon=grpo.get("epsilon", 0.2),              # clip range
         epsilon_high=grpo.get("epsilon_high", 0.28),    #clip range for positive advantages Paper DAPO recommends 0.28.
-        beta=grpo.get("beta", 0.001),    # KL coefficient, KL off (common in GRPO/DAPO setups)
+        beta=grpo.get("beta", 0.000),    # KL coefficient, KL off (common in GRPO/DAPO setups)
         loss_type=grpo.get("loss_type", "dapo"),        
         
+        mask_truncated_completions=True,
+
         #importance_sampling_level =grpo.get("importance_sampling_level","token"), # 0: none, 1: min, 2: full
         #scale_rewards=grpo.get("scale_rewards", False),          # avoid difficulty-bias default is True or groups...false recommended from dr grpo
         learning_rate=float(grpo.get("learning_rate", 5e-6)),

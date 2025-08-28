@@ -2,13 +2,13 @@ model_name: "unsloth/Qwen3-8B" # unsloth/Qwen3-8B-GGUF
 output_dir: "checkpoints/toolcalling/qwen3-8b-tool-rl"
 wandb_project: "toolcalling-rl"
 wandb_run_name: "qwen3-8b-toocalling-grpo"
-wand_tags: ["qwen3-8b","toolcalling","grpo_with_dapo","beta_0.001","weight_decay","3_epochs"]
+wand_tags: ["qwen3-8b","toolcalling","grpo_with_dapo","beta_0.0","weight_decay","1_epochs"]
 max_seq_len: 4096
 seed: 42
 
 lora:
-  r: 32
-  alpha: 64
+  r: 16
+  alpha: 32
   dropout: 0.0
   target_modules: ["q_proj","k_proj","v_proj","o_proj","gate_proj","up_proj","down_proj"]
 
@@ -22,16 +22,17 @@ generate:
 grpo:
   epsilon: 0.2
   epsilon_high: 0.28
-  beta: 0.001
+  beta: 0.0
   loss_type: "dapo"   # grpo or dr_grpo
   learning_rate: 5e-6
   weight_decay: 0.01
   warmup_ratio: 0.1
   lr_scheduler_type: "cosine" 
-  num_generations: 4
-  per_device_train_batch_size: 2
-  gradient_accumulation_steps: 8
-  num_train_epochs: 3
+  max_prompt_length: 4096
+  num_generations: 1
+  per_device_train_batch_size: 8
+  gradient_accumulation_steps: 4
+  num_train_epochs: 1
 
 logging:
   save_steps: 500

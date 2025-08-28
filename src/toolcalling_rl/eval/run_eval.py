@@ -28,3 +28,24 @@ def eval_local(dataset_path: str, ckpt_dir: str, batch_size: int=4):
     total = len(outputs)
     ok = sum(int(binary_reward(t, gt) == 1.0) for t, gt in outputs)
     print(json.dumps({"functional_correct_rate": ok / max(total,1)}, indent=2))
+
+
+# #i will need from th bfcl these
+# multi_turn: All multi-turn test categories.
+# single_turn: All single-turn test categories.
+# live: All user-contributed live test categories.
+# non_live: All not-user-contributed test categories (the opposite of live).
+
+# #or 
+# imple: Simple function calls.
+# parallel: Multiple function calls in parallel.
+# multiple: Multiple function calls in sequence.
+# parallel_multiple: Multiple function calls in parallel and in sequence
+# exec_simple: Executable function calls.
+# exec_parallel: Executable multiple function calls in parallel.
+# exec_multiple: Executable multiple function calls in parallel.
+# exec_parallel_multiple: Executable multiple function calls in parallel and in sequence.
+# live_simple: User-contributed simple function calls.
+# live_multiple: User-contributed multiple function calls in sequence.
+# live_parallel: User-contributed multiple function calls in parallel.
+# live_parallel_multiple: User-contributed multiple function calls in parallel and in sequenc

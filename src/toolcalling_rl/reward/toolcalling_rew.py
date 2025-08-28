@@ -52,10 +52,10 @@ def extract_solution(tool_call_str):
     pattern = r'<tool_call>(.*?)</tool_call>'
     matches = list(re.finditer(pattern, tool_call_str, flags=re.DOTALL))
     if not matches:
-        return None,False, output_string
+        return None, False, output_string
     last_content = matches[-1].group(1).strip()
     try:
-        return json.loads(last_content),output_string
+        return json.loads(last_content), True, output_string
     except json.JSONDecodeError:
         return None, True, output_string
 
@@ -111,16 +111,17 @@ def diagnose(output_text: str, gt_calls: str) -> Dict[str, float]:
 def toolcall_reward(output_text: str, gt_calls: str) -> Tuple[float,Dict[str, float]]:
     
     d = diagnose(output_text, gt_calls)
-    total = 0
+    total = 0.0
     if d["has_think"]:
         total += 0.2
+
     if d["fully_correct"]:
         total += 0.8
-        return total
-    if d["valid_format"]:
-        total += 0.2
-    if d["name_match"]:
-        total += 0.2
+    else:
+        if d["valid_format"]:
+            total += 0.2
+        if d["name_match"]:
+            total += 0.2
    
     return total,d
 

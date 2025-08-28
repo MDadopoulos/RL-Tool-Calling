@@ -53,12 +53,27 @@ def _preprocess_toolace(data, include_nocall=False):
     results = []
     for d in filtered:
         cs, sys, tools = d["conversations"], d["system"], d["tools"]
-        for i, c in enumerate(cs):
-            if c["from"] == "function_call" and c["value"].startswith("[") and c["value"].endswith("]"):
-                results.append({"system": sys, "conversations": cs[:i], "answer": json.loads(c["value"]), "tools": tools})
-            if (c["from"] == "gpt" or c["from"] == "assistant") and include_nocall:
-                results.append({"system": sys, "conversations": cs[:i], "answer": [], "tools": tools})
-    
+        # for i, c in enumerate(cs):
+        #     if c["from"] == "function_call" and c["value"].startswith("[") and c["value"].endswith("]"):
+        #         results.append({"system": sys, "conversations": cs[:i], "answer": json.loads(c["value"]), "tools": tools})
+        #     if (c["from"] == "gpt" or c["from"] == "assistant") and include_nocall:
+        #         results.append({"system": sys, "conversations": cs[:i], "answer": [], "tools": tools})
+        
+        i = 0
+        while i < len(cs):
+            msg = cs[i]
+            if msg["from"] == "function_call" and c["value"].startswith("[") and c["value"].endswith("]"):
+                start = i
+                calls = []
+                j=i
+                while j < len(cs) and cs[j]["from"] in {"function_call", "tool"}:
+                    if cs[j]["from"] == "function_call" and cs[j]["value"].startswith("[") and cs[j]["value"].endswith("]"):
+                        calls.extend(json.loads(cs[j]["value"]))
+                    j += 1
+                results.append({"system": sys, "conversations": cs[:start], "answer": calls, "tools": tools})
+                i = j
+            else:
+                i += 1
     results = [r for r in results if r["tools"]]
     final = []
     for r in results:
