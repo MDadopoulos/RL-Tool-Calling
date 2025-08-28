@@ -41,7 +41,7 @@ def _preprocess_toolace(data, include_nocall=False):
         item["system"] = d["system"][: idx + len(marker)]
         convs = []
         for c in d["conversations"]:
-            if c["from"] == "assistant" and c["value"].startswith("[") and c["value"].endswith("]"):
+            if (c["from"] == "gpt" or c["from"] == "assistant") and c["value"].startswith("[") and c["value"].endswith("]"):
                 funcs = parse_function_string(c["value"])
                 if funcs and validate_function_format(c["value"]):
                     c["from"] = "function_call"
@@ -56,7 +56,7 @@ def _preprocess_toolace(data, include_nocall=False):
         for i, c in enumerate(cs):
             if c["from"] == "function_call" and c["value"].startswith("[") and c["value"].endswith("]"):
                 results.append({"system": sys, "conversations": cs[:i], "answer": json.loads(c["value"]), "tools": tools})
-            if c["from"] == "assistant" and include_nocall:
+            if (c["from"] == "gpt" or c["from"] == "assistant") and include_nocall:
                 results.append({"system": sys, "conversations": cs[:i], "answer": [], "tools": tools})
     
     results = [r for r in results if r["tools"]]

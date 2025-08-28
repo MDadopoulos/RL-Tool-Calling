@@ -69,9 +69,9 @@ def construct_prompt(dp):
     prompt = []
     prompt.append({"role": "system", "content": system + tool_prompt})
     for item in conversations:
-        if item["from"] == "user":
+        if item["from"] == "user" or item["from"] == "human":
             prompt.append({"role": "user", "content": item["value"]})
-        elif item["from"] == "assistant":
+        elif item["from"] == "assistant" or item["from"] == "gpt":
             prompt.append({"role": "assistant", "content": item["value"]})
         elif item["from"] == "tool":
             prompt.append({"role": "tool", "content": item["value"]})

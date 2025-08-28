@@ -136,7 +136,7 @@ def train_from_yaml(cfg_path: str, data_dir: str = "data/processed/toolcall_data
         
         #importance_sampling_level =grpo.get("importance_sampling_level","token"), # 0: none, 1: min, 2: full
         #scale_rewards=grpo.get("scale_rewards", False),          # avoid difficulty-bias default is True or groups...false recommended from dr grpo
-        learning_rate=grpo.get("learning_rate", 5e-6),
+        learning_rate=float(grpo.get("learning_rate", 5e-6)),
         weight_decay=grpo.get("weight_decay", 0.01),
         warmup_ratio=grpo.get("warmup_ratio", 0.1),
         lr_scheduler_type=grpo.get("lr_scheduler_type", "cosine"),
@@ -164,7 +164,6 @@ def train_from_yaml(cfg_path: str, data_dir: str = "data/processed/toolcall_data
         seed=seed, 
         logging_steps=logging_cfg.get("logging_steps", 50),
         save_steps=logging_cfg.get("save_steps", 500),
-        model_init_kwargs={"torch_dtype":"bfloat16"},
         report_to=["wandb"],  # enable HF → W&B bridge
     )
 
