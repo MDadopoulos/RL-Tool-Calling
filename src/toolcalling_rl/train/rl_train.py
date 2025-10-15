@@ -43,14 +43,10 @@ def train_from_yaml(cfg_path: str, data_dir: str = "data/processed/toolcall_data
     grpo = cfg.get("grpo", {})
     logging_cfg = cfg.get("logging", {})
 
-    #from transformers.trainer_utils import get_last_checkpoint
+    from transformers.trainer_utils import get_last_checkpoint
 
-    # # Check for last checkpoint
-    # last_checkpoint = None
-    # if os.path.isdir(out_dir):
-    #     last_checkpoint = get_last_checkpoint(out_dir)
-    # if last_checkpoint is not None and training_args.resume_from_checkpoint is None:
-    #     logger.info(f"Checkpoint detected, resuming training at {last_checkpoint=}.")
+    # Detect an existing checkpoint in output_dir (if any)
+    last_checkpoint = get_last_checkpoint(out_dir) if os.path.isdir(out_dir) else None
     # Load model/tokenizer via Unsloth (QLoRA)
 
     model, tokenizer = FastLanguageModel.from_pretrained(
@@ -136,7 +132,7 @@ def train_from_yaml(cfg_path: str, data_dir: str = "data/processed/toolcall_data
         
         mask_truncated_completions=True,
 
-        #importance_sampling_level =grpo.get("importance_sampling_level","token"), # 0: none, 1: min, 2: full
+        #importance_sampling_level =grpo.get("importance_sampling_level","token")
         #scale_rewards=grpo.get("scale_rewards", False),          # avoid difficulty-bias default is True or groups...false recommended from dr grpo
         learning_rate=float(grpo.get("learning_rate", 5e-6)),
         weight_decay=grpo.get("weight_decay", 0.01),
@@ -157,9 +153,9 @@ def train_from_yaml(cfg_path: str, data_dir: str = "data/processed/toolcall_data
         # Other parameters
         bf16=True,
         gradient_checkpointing=True,
-        per_device_train_batch_size=grpo.get("per_device_train_batch_size", 2),
-        gradient_accumulation_steps=grpo.get("gradient_accumulation_steps", 8),#The number of micro-batches to process before performing a single model weight update.
-        num_train_epochs=grpo.get("num_train_epochs", 3),
+        per_device_train_batch_size=grpo.get("per_device_train_batch_size", 8),
+        gradient_accumulation_steps=grpo.get("gradient_accumulation_steps", 4),#The number of micro-batches to process before performing a single model weight update.
+        num_train_epochs=grpo.get("num_train_epochs", 1),
         #max_steps=grpo.get("max_steps", 3000),
 
         output_dir=out_dir,
@@ -177,45 +173,26 @@ def train_from_yaml(cfg_path: str, data_dir: str = "data/processed/toolcall_data
         reward_funcs= reward_func,
     )
 
-    trainer.train()
+    if last_checkpoint:
+        print(f"Resuming from checkpoint: {last_checkpoint}")
+        trainer.train(resume_from_checkpoint=last_checkpoint)
+    else:
+        trainer.train()
     wandb.finish()
-
-    ##for no Lora
-    # trainer.save_model(out_dir) # can reload it using from_pretrained()
-    # tokenizer.save_pretrained(out_dir)
-
-    # to load later
-    # trainer.train(resume_from_checkpoint=True)  # auto-picks the latest in output_dir
-    # # Or
-    # trainer = GRPOTrainer(..., args=args, ...)
-    # trainer.train(resume_from_checkpoint="runs/grpo-qwen/checkpoint-1500")
-
 
 
     model.save_pretrained(os.path.join(out_dir,"lora_adapter"))  # Saves adapter weights only
     tokenizer.save_pretrained(os.path.join(out_dir,"tokenizer"))
 
-
-    # Or, if you want to merge the LoRA weights into the base model (be careful, this is irreversible):
-    #Merge LoRA into the base model and save a single, full model:
-    # merged = trainer.model.merge_and_unload()   # applies LoRA deltas to base #(Use merge_and_unload() to produce a normal AutoModelForCausalLM with LoRA baked in.) 
-    # merged.save_pretrained("runs/grpo-qwen-merged", safe_serialization=True)
-    # tokenizer.save_pretrained("runs/grpo-qwen-merged")
-
-    #unsolth
-    #model.save_pretrained_merged("model", tokenizer, save_method="merged_16bit")
-
-
-    #pushing to hub
-    model_id = os.path.basename(out_dir)
-    repo_id = f"mikedad/{model_id}"
-
+    #IF YOU WANT TO PUSH TO HUGGINGFACE
     # from huggingface_hub import create_repo, HfApi
     # create_repo(repo_id, repo_type="model", exist_ok=True)
 
     # HfApi().upload_folder(repo_id=repo_id, folder_path=os.path.join(out_dir,"lora_adapter"), repo_type="model")
-
-    model.push_to_hub(repo_id)
+    
+    # model_id = os.path.basename(out_dir)
+    # repo_id = f"mikedad/{model_id}"
+    # model.push_to_hub(repo_id)
 
 
 if __name__ == "__main__":

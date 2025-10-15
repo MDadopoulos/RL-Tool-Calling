@@ -1,0 +1,5 @@
+Host lambda
+  HostName 209.20.157.252
+  IdentityFile C:/Users/mdado/.ssh/experiment-grpo-rl.pem
+  User ubuntu
+  ServerAliveInterval 30

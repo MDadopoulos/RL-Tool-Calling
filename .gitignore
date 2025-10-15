@@ -14,3 +14,4 @@ data/processed/
 data/raw/
 checkpoints/
 logs/
+filesystem/

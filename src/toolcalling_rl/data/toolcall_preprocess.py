@@ -14,7 +14,8 @@
 #
 # SPDX-License-Identifier: Apache-2.0
 
-##from tooln-1 preprocess verl 
+#Modified by: Michail Dadopoulos, 2025 
+# - Source: https://github.com/NVlabs/Tool-N1/blob/f9b48492c7894dcdfeb0431def8bda24249a4e9c/verl/examples/data_preprocess/verl_toolcall_preprocess.py
 import os
 from datasets import Dataset,load_from_disk
 
@@ -115,13 +116,3 @@ if __name__ == '__main__':
 
     # # Later: load it back (restores splits, features, column types)
     # restored = load_from_disk("data/processed/toolcall_data")
-
-    # split the dataset
-    #new_dataset = dataset.train_test_split(test_size=0.01, seed=42)
-
-    # train_dataset = new_dataset["train"],
-    # test_dataset = new_dataset["test"],
-    # train_dataset.to_parquet(os.path.join("data/processed/toolcall_data", 'train.parquet'))
-    # test_dataset.to_parquet(os.path.join("data/processed/toolcall_data", 'test.parquet'))
-
-    

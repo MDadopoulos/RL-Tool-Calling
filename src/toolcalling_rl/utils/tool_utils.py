@@ -14,8 +14,8 @@
 #
 # SPDX-License-Identifier: Apache-2.0
 
-
-##from tooln-1
+#Modified by: Michail Dadopoulos, 2025 
+# - Source: https://github.com/NVlabs/Tool-N1/blob/f9b48492c7894dcdfeb0431def8bda24249a4e9c/verl/verl/utils/tool_utils.py
 
 import os
 import re
@@ -106,7 +106,7 @@ def parse_function_string(function_string):
 
 def extract_functions_from_system(text): 
     pattern = r'Here is a list of functions in JSON format that you can invoke:\n(.*?)\nShould you decide to return the function call\(s\).'
-    match = re.search(pattern, text, re.DOTALL)  # re.DOTALL允许'.'匹配换行符
+    match = re.search(pattern, text, re.DOTALL)  
     if match:
         s = match.group(1).strip()
         s = s[:-2] + "]"

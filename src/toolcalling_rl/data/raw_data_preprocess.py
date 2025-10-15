@@ -14,7 +14,10 @@
 #
 # SPDX-License-Identifier: Apache-2.0
 
-#from tooln-1
+# Modifications:
+# - Modified by: Michail Dadopoulos (2025)
+# - Source: https://github.com/NVlabs/Tool-N1/blob/f9b48492c7894dcdfeb0431def8bda24249a4e9c/data_process/raw_data_process.py 
+
 import json
 import re
 from datasets import load_dataset
