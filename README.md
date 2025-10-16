@@ -7,6 +7,12 @@
 > **TL;DR**: A **model-agnostic**, reproducible reinforcement learning pipeline for enhancing tool-calling capabilities, inspired by **NVIDIA's Nemotron-Tool-N1** and **ToolRL**. Built with **TRL + Unsloth** (not VERL), achieving baseline-parity performance under strict budget constraints. Demonstrates successful GRPO/DAPO implementation with easy adaptability to **Unsloth-supported models**, using prompt/schema adapters where needed (Llama, Mistral, Phi, Gemma, etc.). 
 
 ---
+## 📦 Pretrained Checkpoint (Hugging Face)
+
+Finetuned 1-epoch checkpoint is available on Hugging Face:
+
+- Model card: [mikedad/qwen3-8b-tool-rl](https://huggingface.co/mikedad/qwen3-8b-tool-rl)
+---
 
 ## 💡 Motivation
 
@@ -144,6 +150,20 @@ uv run python -m src.toolcalling_rl.train.rl_train \
 # uv run python -m src.toolcalling_rl.train.rl_train ...
 ```
 
+### Final Training Statistics
+
+```
+Num examples: 69,653
+Num epochs: 1
+Total steps: 4,353
+Batch size per device: 8
+Gradient accumulation: 4
+Effective batch size: 32
+Trainable parameters: 43,646,976 / 8,234,382,336 (0.53%)
+```
+
+
+---
 
 ### Adapting to Other Models (Unsloth-Supported)
 
@@ -178,21 +198,6 @@ uv run python -m src.toolcalling_rl.train.rl_train \
 
 **Compatibility**: Any decoder-only model supported by **Unsloth** (Llama, Mistral, Phi, Gemma, Qwen, Yi, DeepSeek), with prompt/schema adapters as required.  
 **Recommendation**: For clearer RL gains, prefer models with **weaker baseline tool-calling** (e.g., Llama 3.1-8B, Mistral-7B) and always tune both the **YAML (memory)** and **prompt/schema (format)** to your target model.
-
----
-
-
-### Final Training Statistics
-
-```
-Num examples: 69,653
-Num epochs: 1
-Total steps: 4,353
-Batch size per device: 8
-Gradient accumulation: 4
-Effective batch size: 32
-Trainable parameters: 43,646,976 / 8,234,382,336 (0.53%)
-```
 
 ---
 
@@ -352,6 +357,7 @@ bfcl evaluate \
   --model Qwen/Qwen3-8B-FC \
   --test-category multi_turn,single_turn,live,non_live
 ```
+---
 
 ### Model Selection & Performance Analysis
 
@@ -403,15 +409,10 @@ RLCompRew/
 │   ├── setup.sh           # Environment setup for Lambda Cloud
 │   └── prepare_data.sh    # Data preparation script
 │
-├── data/
+├── data/ # not commited due to size
 │   ├── raw/               # Downloaded datasets (ToolACE, XLAM)
 │   └── processed/         # Preprocessed training data
 │       └── toolcall_data/ # Final formatted dataset (69K examples)
-│
-├── filesystem/            # Evaluation results and checkpoints (transfered from the vm)
-│   ├── qwen3-8b-tool-rl-FC/          #  live,multi-turn and non live evaluation folders
-│   └── toolcalling/         
-│       └── qwen3-8b-tool-rl/    # Model checkpoints during training and the final model and tokenizer
 ├── pyproject.toml         # Python dependencies (uv)
 └── README.md
 ```
